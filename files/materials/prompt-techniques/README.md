@@ -1,5 +1,7 @@
 # Selected Prompt Techniques
 
+![prompt](https://github.com/clydeatmcm/clydeatmcm.github.io/blob/main/files/materials/prompt-techniques/5_prompts.png)
+
 Below is a comprehensive comparative matrix of five of the most effective prompt engineering techniques for Generative AI. It is designed for educators, trainers, and professionals who need to decide which prompting technique to use based on the task.
 
 | Criteria                     | **PARTS**                                                    | **RTCC**                                              | **Few-Shot Prompting**                               | **Chain-of-Thought (CoT)**                          | **Iterative Prompting**                              |

@@ -526,7 +526,7 @@ SIMULATE SENSOR DATA
 
 function simulateSensorData() {
 
-```
+
 sensorData.temperature +=
     (Math.random() - 0.5) * 0.8;
 

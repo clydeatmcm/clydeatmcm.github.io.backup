@@ -15,7 +15,7 @@ SENSOR DATA
 
 let sensorData = {
 
-```
+
 temperature: 25.4,
 
 humidity: 62,
@@ -25,7 +25,7 @@ light: 18,
 ammonia: 8,
 
 sound: 48
-```
+
 
 };
 
@@ -66,7 +66,7 @@ LOGIN
 
 function login() {
 
-```
+
 const username =
     usernameInput.value.trim();
 
@@ -133,7 +133,7 @@ Swal.fire({
     showConfirmButton: false
 
 });
-```
+
 
 }
 
@@ -143,7 +143,7 @@ USE DEMO ACCOUNT
 
 function useDemoAccount() {
 
-```
+
 usernameInput.value =
     DEMO_USERNAME;
 
@@ -165,7 +165,7 @@ Swal.fire({
     showConfirmButton: false
 
 });
-```
+
 
 }
 
@@ -175,7 +175,7 @@ LOGOUT
 
 function logout() {
 
-```
+
 Swal.fire({
 
     title: "Logout?",
@@ -225,7 +225,7 @@ Swal.fire({
     }
 
 });
-```
+
 
 }
 
@@ -235,7 +235,7 @@ PAGE NAVIGATION
 
 function showPage(pageId) {
 
-```
+
 document
     .querySelectorAll(".page")
     .forEach(page => {
@@ -270,7 +270,7 @@ if (activeButton) {
     activeButton.classList.add("active");
 
 }
-```
+
 
 }
 
@@ -280,7 +280,7 @@ UPDATE SENSOR DISPLAY
 
 function updateSensorDisplay() {
 
-```
+
 const temperature =
     sensorData.temperature.toFixed(1);
 
@@ -360,7 +360,7 @@ CHECK SENSOR CONDITIONS
 
 function checkSensorConditions() {
 
-```
+
 let critical = false;
 
 let warning = false;
@@ -438,7 +438,7 @@ updateFarmCondition(
     critical,
     warning
 );
-```
+
 
 }
 
@@ -451,7 +451,7 @@ critical,
 warning
 ) {
 
-```
+
 const card =
     document.getElementById(
         "farmConditionCard"
@@ -516,7 +516,7 @@ else {
         "All monitored conditions are within the normal range.";
 
 }
-```
+
 
 }
 
@@ -604,7 +604,7 @@ updateSensorDisplay();
 checkSensorConditions();
 
 updateLastUpdate();
-```
+
 
 }
 
@@ -614,7 +614,7 @@ UPDATE LAST UPDATE TIME
 
 function updateLastUpdate() {
 
-```
+
 const now =
     new Date();
 
@@ -635,7 +635,7 @@ document.getElementById(
     "lastUpdateDate"
 ).textContent =
     now.toLocaleDateString();
-```
+
 
 }
 
@@ -645,7 +645,7 @@ SENSOR CHART
 
 function initializeSensorChart() {
 
-```
+
 const canvas =
     document.getElementById(
         "sensorChart"
@@ -774,7 +774,7 @@ sensorChart =
         }
 
     );
-```
+
 
 }
 
@@ -784,7 +784,7 @@ HISTORY CHART
 
 function initializeHistoryChart() {
 
-```
+
 const canvas =
     document.getElementById(
         "historyChart"
@@ -910,7 +910,7 @@ historyChart =
         }
 
     );
-```
+
 
 }
 
@@ -922,7 +922,7 @@ document
 .querySelectorAll(".nav-btn")
 .forEach(button => {
 
-```
+
     button.addEventListener(
         "click",
         () => {
@@ -936,7 +936,7 @@ document
     );
 
 });
-```
+
 
 /* =====================================================
 BUTTON EVENT LISTENERS
@@ -965,7 +965,7 @@ passwordInput.addEventListener(
 "keypress",
 function(event) {
 
-```
+
     if (
         event.key === "Enter"
     ) {
@@ -975,7 +975,7 @@ function(event) {
     }
 
 }
-```
+
 
 );
 
@@ -987,7 +987,7 @@ document.addEventListener(
 "DOMContentLoaded",
 function() {
 
-```
+
     initializeSensorChart();
 
     initializeHistoryChart();
@@ -997,7 +997,7 @@ function() {
     updateLastUpdate();
 
 }
-```
+
 
 );
 
@@ -1013,7 +1013,7 @@ data received from ESP8266.
 
 setInterval(
 
-```
+
 function() {
 
     if (
@@ -1029,6 +1029,6 @@ function() {
 },
 
 5000
-```
+
 
 );

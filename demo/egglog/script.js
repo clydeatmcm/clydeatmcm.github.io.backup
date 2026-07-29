@@ -58,7 +58,10 @@ const useDemoButton =
 document.getElementById("useDemoButton");
 
 const logoutButton =
-document.getElementById("logoutButton");
+    document.getElementById("logoutButton");
+
+const simulateCriticalButton =
+    document.getElementById("simulateCriticalButton");
 
 /* =====================================================
 LOGIN
@@ -165,6 +168,288 @@ Swal.fire({
     showConfirmButton: false
 
 });
+
+
+}
+
+/* =====================================================
+SIMULATE CRITICAL EVENT
+===================================================== */
+
+function simulateCriticalEvent() {
+
+
+    sensorData.temperature = 34.5;
+
+    sensorData.humidity = 85;
+
+    sensorData.light = 38;
+
+    sensorData.ammonia = 25;
+
+    sensorData.sound = 80;
+
+
+    updateSensorDisplay();
+
+    updateSensorCardStatuses();
+
+    checkSensorConditions();
+
+    updateLiveMonitoringChart();
+
+    updateAlertsPage();
+
+    updateHistoryPage();
+
+    updateDevicesPage();
+
+    updateLastUpdate();
+
+
+    criticalEventCount++;
+
+    const criticalEventsEl =
+        document.getElementById(
+            "criticalEvents"
+        );
+
+    if (criticalEventsEl) {
+
+        criticalEventsEl.textContent =
+            criticalEventCount;
+
+    }
+
+
+    addEventToList(
+        "🔴 CRITICAL: Multiple environmental thresholds exceeded."
+    );
+
+
+    Swal.fire({
+
+        icon: "error",
+
+        title: "CRITICAL EVENT SIMULATED",
+
+        html:
+            "<div style=\"text-align:left; margin-top:10px;\">" +
+            "<p><strong>Danger Level Monitoring Triggered</strong></p>" +
+            "<ul style=\"margin-top:10px; padding-left:20px;\">" +
+            "<li>🌡️ <strong>Temperature Critical:</strong> Increase ventilation and check cooling systems immediately.</li>" +
+            "<li>💧 <strong>Humidity Critical:</strong> Reduce water sources and activate exhaust fans.</li>" +
+            "<li>🫁 <strong>Ammonia Critical:</strong> Clean poultry housing and improve airflow.</li>" +
+            "<li>🔊 <strong>Sound Critical:</strong> Inspect for predators or equipment malfunction.</li>" +
+            "<li>💡 <strong>Light Warning:</strong> Adjust lighting to maintain normal cycle.</li>" +
+            "</ul>" +
+            "<p style=\"margin-top:10px; font-weight:bold; color:#b91c1c;\">Please attend to the chicken house immediately.</p>" +
+            "</div>",
+
+        confirmButtonText:
+            "Acknowledge & Take Action",
+
+        confirmButtonColor: "#dc2626"
+
+    });
+
+
+}
+
+/* =====================================================
+UPDATE LIVE MONITORING CHART
+===================================================== */
+
+function updateLiveMonitoringChart() {
+
+
+    if (!sensorChart) {
+
+        return;
+
+    }
+
+
+    const now =
+        new Date();
+
+    const label =
+        now.toLocaleTimeString(
+            [],
+            {
+                hour: "2-digit",
+                minute: "2-digit"
+            }
+        );
+
+
+    sensorChart.data.labels.push(label);
+
+    sensorChart.data.datasets[0].data.push(
+        sensorData.temperature
+    );
+
+    sensorChart.data.datasets[1].data.push(
+        sensorData.humidity
+    );
+
+
+    if (sensorChart.data.labels.length > 10) {
+
+        sensorChart.data.labels.shift();
+
+        sensorChart.data.datasets[0].data.shift();
+
+        sensorChart.data.datasets[1].data.shift();
+
+    }
+
+
+    sensorChart.update();
+
+
+}
+
+/* =====================================================
+UPDATE ALERTS PAGE
+===================================================== */
+
+function updateAlertsPage() {
+
+
+    const activeAlert =
+        document.getElementById(
+            "activeAlert"
+        );
+
+    if (!activeAlert) {
+
+        return;
+
+    }
+
+
+    activeAlert.className =
+        "bg-red-50 border border-red-200 rounded-xl p-6";
+
+    activeAlert.innerHTML =
+        "<h3 class=\"text-red-700 font-bold text-lg\">" +
+        "🔴 Critical Event Active" +
+        "</h3>" +
+        "<p class=\"text-gray-600 mt-2\">" +
+        "Multiple environmental thresholds have been exceeded. Immediate action is required." +
+        "</p>";
+
+
+}
+
+/* =====================================================
+UPDATE HISTORY PAGE
+===================================================== */
+
+function updateHistoryPage() {
+
+
+    const criticalEventsEl =
+        document.getElementById(
+            "criticalEvents"
+        );
+
+    if (criticalEventsEl) {
+
+        criticalEventsEl.textContent =
+            criticalEventCount;
+
+    }
+
+
+    if (!historyChart) {
+
+        return;
+
+    }
+
+
+    const dayLabel =
+        "Day " +
+        (historyChart.data.labels.length + 1);
+
+
+    historyChart.data.labels.push(dayLabel);
+
+    historyChart.data.datasets[0].data.push(
+        1150
+    );
+
+    historyChart.data.datasets[1].data.push(
+        88
+    );
+
+
+    if (historyChart.data.labels.length > 7) {
+
+        historyChart.data.labels.shift();
+
+        historyChart.data.datasets[0].data.shift();
+
+        historyChart.data.datasets[1].data.shift();
+
+    }
+
+
+    historyChart.update();
+
+
+}
+
+/* =====================================================
+UPDATE DEVICES PAGE
+===================================================== */
+
+function updateDevicesPage() {
+
+
+    const deviceAlert =
+        document.getElementById(
+            "deviceAlert"
+        );
+
+    if (deviceAlert) {
+
+        deviceAlert.innerHTML =
+            "<div class=\"bg-red-50 border border-red-200 rounded-xl p-4 mb-4\">" +
+            "<h3 class=\"text-red-700 font-bold\">🔴 Device Alert</h3>" +
+            "<p class=\"text-sm text-red-600 mt-1\">" +
+            "Environmental sensors report critical values. Automated responses may activate fans, vents, and alarms." +
+            "</p>" +
+            "</div>";
+
+    }
+
+
+    const deviceRows =
+        document.querySelectorAll(
+            ".device-row"
+        );
+
+    deviceRows.forEach(row => {
+
+        const statusSpan =
+            row.querySelector(
+                ".device-online"
+            );
+
+        if (statusSpan) {
+
+            statusSpan.textContent =
+                "⚠ Check Required";
+
+            statusSpan.className =
+                "text-yellow-600 font-semibold";
+
+        }
+
+    });
 
 
 }
@@ -355,6 +640,198 @@ document.getElementById(
 }
 
 /* =====================================================
+UPDATE SENSOR CARD STATUSES
+===================================================== */
+
+function updateSensorCardStatuses() {
+
+
+    // TEMPERATURE
+
+    const tempStatus =
+        document.getElementById(
+            "temperatureStatus"
+        );
+
+    if (tempStatus) {
+
+        if (sensorData.temperature > 32) {
+
+            tempStatus.textContent =
+                "⚠ Critical";
+
+            tempStatus.className =
+                "text-red-600 text-sm mt-2";
+
+        } else if (
+            sensorData.temperature > 30
+        ) {
+
+            tempStatus.textContent =
+                "⚠ Warning";
+
+            tempStatus.className =
+                "text-yellow-600 text-sm mt-2";
+
+        } else {
+
+            tempStatus.textContent =
+                "✓ Normal";
+
+            tempStatus.className =
+                "text-green-600 text-sm mt-2";
+
+        }
+
+    }
+
+
+    // HUMIDITY
+
+    const humStatus =
+        document.getElementById(
+            "humidityStatus"
+        );
+
+    if (humStatus) {
+
+        if (sensorData.humidity > 80) {
+
+            humStatus.textContent =
+                "⚠ Critical";
+
+            humStatus.className =
+                "text-red-600 text-sm mt-2";
+
+        } else {
+
+            humStatus.textContent =
+                "✓ Normal";
+
+            humStatus.className =
+                "text-green-600 text-sm mt-2";
+
+        }
+
+    }
+
+
+    // LIGHT
+
+    const lightStatus =
+        document.getElementById(
+            "lightStatus"
+        );
+
+    if (lightStatus) {
+
+        if (
+            sensorData.light < 10 ||
+            sensorData.light > 30
+        ) {
+
+            lightStatus.textContent =
+                "⚠ Warning";
+
+            lightStatus.className =
+                "text-yellow-600 text-sm mt-2";
+
+        } else {
+
+            lightStatus.textContent =
+                "✓ Normal";
+
+            lightStatus.className =
+                "text-green-600 text-sm mt-2";
+
+        }
+
+    }
+
+
+    // AMMONIA
+
+    const ammoniaStatus =
+        document.getElementById(
+            "ammoniaStatus"
+        );
+
+    if (ammoniaStatus) {
+
+        if (sensorData.ammonia > 20) {
+
+            ammoniaStatus.textContent =
+                "⚠ Critical";
+
+            ammoniaStatus.className =
+                "text-red-600 text-sm mt-2";
+
+        } else if (
+            sensorData.ammonia > 10
+        ) {
+
+            ammoniaStatus.textContent =
+                "⚠ Warning";
+
+            ammoniaStatus.className =
+                "text-yellow-600 text-sm mt-2";
+
+        } else {
+
+            ammoniaStatus.textContent =
+                "✓ Safe";
+
+            ammoniaStatus.className =
+                "text-green-600 text-sm mt-2";
+
+        }
+
+    }
+
+
+    // SOUND
+
+    const soundStatus =
+        document.getElementById(
+            "soundStatus"
+        );
+
+    if (soundStatus) {
+
+        if (sensorData.sound > 75) {
+
+            soundStatus.textContent =
+                "⚠ Critical";
+
+            soundStatus.className =
+                "text-red-600 text-sm mt-2";
+
+        } else if (
+            sensorData.sound > 60
+        ) {
+
+            soundStatus.textContent =
+                "⚠ Warning";
+
+            soundStatus.className =
+                "text-yellow-600 text-sm mt-2";
+
+        } else {
+
+            soundStatus.textContent =
+                "✓ Normal";
+
+            soundStatus.className =
+                "text-green-600 text-sm mt-2";
+
+        }
+
+    }
+
+
+}
+
+/* =====================================================
 CHECK SENSOR CONDITIONS
 ===================================================== */
 
@@ -438,6 +915,8 @@ updateFarmCondition(
     critical,
     warning
 );
+
+updateSensorCardStatuses();
 
 
 }
@@ -604,6 +1083,35 @@ updateSensorDisplay();
 checkSensorConditions();
 
 updateLastUpdate();
+
+
+}
+
+/* =====================================================
+ADD EVENT TO ALERT LIST
+===================================================== */
+
+function addEventToList(message) {
+
+
+    const eventList =
+        document.getElementById(
+            "eventList"
+        );
+
+    if (!eventList) {
+
+        return;
+
+    }
+
+
+    const li =
+        document.createElement("li");
+
+    li.textContent = message;
+
+    eventList.prepend(li);
 
 
 }
@@ -953,8 +1461,13 @@ useDemoAccount
 );
 
 logoutButton.addEventListener(
-"click",
-logout
+    "click",
+    logout
+);
+
+simulateCriticalButton.addEventListener(
+    "click",
+    simulateCriticalEvent
 );
 
 /* =====================================================

@@ -33,7 +33,71 @@ let criticalEventCount = 0;
 
 let sensorChart;
 
+let ammoniaChart;
+
+let soundChart;
+
+let lightChart;
+
 let historyChart;
+
+/* =====================================================
+CHART THRESHOLD PLUGIN
+===================================================== */
+
+const thresholdPlugin = {
+  id: 'thresholdLines',
+  afterDatasetsDraw(chart, args, options) {
+    const ctx = chart.ctx;
+    const items = options.items || [];
+    const yScale = chart.scales.y;
+    const xScale = chart.scales.x;
+
+    if (!yScale || !xScale) return;
+
+    items.forEach(item => {
+      if (typeof item.value !== 'number') return;
+      const y = yScale.getPixelForValue(item.value);
+      if (y < yScale.top || y > yScale.bottom) return;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(xScale.left, y);
+      ctx.lineTo(xScale.right, y);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = item.color || '#dc2626';
+      ctx.setLineDash([6, 4]);
+      ctx.stroke();
+
+      ctx.fillStyle = item.color || '#dc2626';
+      ctx.font = 'bold 10px Arial';
+      ctx.fillText(item.label, xScale.left + 4, y - 4);
+      ctx.restore();
+    });
+  }
+};
+
+Chart.register(thresholdPlugin);
+
+const chartThresholds = {
+  sensor: [
+    { label: 'Temp Warning', value: 30, color: '#f59e0b' },
+    { label: 'Temp Critical', value: 32, color: '#dc2626' },
+    { label: 'Humidity Critical', value: 80, color: '#dc2626' }
+  ],
+  ammonia: [
+    { label: 'Warning', value: 10, color: '#f59e0b' },
+    { label: 'Critical', value: 20, color: '#dc2626' }
+  ],
+  sound: [
+    { label: 'Warning', value: 60, color: '#f59e0b' },
+    { label: 'Critical', value: 75, color: '#dc2626' }
+  ],
+  light: [
+    { label: 'Min Warning', value: 10, color: '#f59e0b' },
+    { label: 'Max Warning', value: 30, color: '#f59e0b' }
+  ]
+};
 
 /* =====================================================
 DOM ELEMENTS
@@ -203,6 +267,8 @@ function simulateCriticalEvent() {
     updateHistoryPage();
 
     updateDevicesPage();
+
+    updateLiveMonitoringCharts();
 
     updateLastUpdate();
 
@@ -1266,6 +1332,12 @@ sensorChart =
 
                 plugins: {
 
+                    thresholdLines: {
+
+                        items: chartThresholds.sensor
+
+                    },
+
                     title: {
 
                         display: true,
@@ -1282,6 +1354,613 @@ sensorChart =
         }
 
     );
+
+
+}
+
+/* =====================================================
+UPDATE LIVE MONITORING CHARTS
+===================================================== */
+
+function updateLiveMonitoringCharts() {
+
+
+    if (sensorChart) {
+
+        const now =
+            new Date();
+
+        const label =
+            now.toLocaleTimeString(
+                [],
+                {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            );
+
+
+        sensorChart.data.labels.push(label);
+
+        sensorChart.data.datasets[0].data.push(
+            sensorData.temperature
+        );
+
+        sensorChart.data.datasets[1].data.push(
+            sensorData.humidity
+        );
+
+
+        if (sensorChart.data.labels.length > 10) {
+
+            sensorChart.data.labels.shift();
+
+            sensorChart.data.datasets[0].data.shift();
+
+            sensorChart.data.datasets[1].data.shift();
+
+        }
+
+
+        sensorChart.update();
+
+    }
+
+
+    if (ammoniaChart) {
+
+        const now =
+            new Date();
+
+        const label =
+            now.toLocaleTimeString(
+                [],
+                {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            );
+
+
+        ammoniaChart.data.labels.push(label);
+
+        ammoniaChart.data.datasets[0].data.push(
+            sensorData.ammonia
+        );
+
+
+        if (ammoniaChart.data.labels.length > 10) {
+
+            ammoniaChart.data.labels.shift();
+
+            ammoniaChart.data.datasets[0].data.shift();
+
+        }
+
+
+        ammoniaChart.update();
+
+    }
+
+
+    if (soundChart) {
+
+        const now =
+            new Date();
+
+        const label =
+            now.toLocaleTimeString(
+                [],
+                {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            );
+
+
+        soundChart.data.labels.push(label);
+
+        soundChart.data.datasets[0].data.push(
+            sensorData.sound
+        );
+
+
+        if (soundChart.data.labels.length > 10) {
+
+            soundChart.data.labels.shift();
+
+            soundChart.data.datasets[0].data.shift();
+
+        }
+
+
+        soundChart.update();
+
+    }
+
+
+    if (lightChart) {
+
+        const now =
+            new Date();
+
+        const label =
+            now.toLocaleTimeString(
+                [],
+                {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            );
+
+
+        lightChart.data.labels.push(label);
+
+        lightChart.data.datasets[0].data.push(
+            sensorData.light
+        );
+
+
+        if (lightChart.data.labels.length > 10) {
+
+            lightChart.data.labels.shift();
+
+            lightChart.data.datasets[0].data.shift();
+
+        }
+
+
+        lightChart.update();
+
+    }
+
+}
+
+
+/* =====================================================
+UPDATE CHART THRESHOLDS
+===================================================== */
+
+function updateChartThresholds() {
+
+
+    if (sensorChart) {
+
+        sensorChart.options.plugins.thresholdLines.items =
+            chartThresholds.sensor;
+
+        sensorChart.update('none');
+
+    }
+
+
+    if (ammoniaChart) {
+
+        ammoniaChart.options.plugins.thresholdLines.items =
+            chartThresholds.ammonia;
+
+        ammoniaChart.update('none');
+
+    }
+
+
+    if (soundChart) {
+
+        soundChart.options.plugins.thresholdLines.items =
+            chartThresholds.sound;
+
+        soundChart.update('none');
+
+    }
+
+
+    if (lightChart) {
+
+        lightChart.options.plugins.thresholdLines.items =
+            chartThresholds.light;
+
+        lightChart.update('none');
+
+    }
+
+
+}
+
+/* =====================================================
+AMMONIA CHART
+===================================================== */
+
+function initializeAmmoniaChart() {
+
+
+    const canvas =
+        document.getElementById(
+            "ammoniaChart"
+        );
+
+
+    ammoniaChart =
+        new Chart(
+
+            canvas,
+
+            {
+
+                type: "line",
+
+
+                data: {
+
+                    labels: [
+
+                        "8 AM",
+
+                        "9 AM",
+
+                        "10 AM",
+
+                        "11 AM",
+
+                        "12 PM",
+
+                        "1 PM",
+
+                        "2 PM"
+
+                    ],
+
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "Ammonia (ppm)",
+
+                            data: [
+
+                                6,
+
+                                7,
+
+                                6.5,
+
+                                7.5,
+
+                                8,
+
+                                7.8,
+
+                                8.2
+
+                            ],
+
+                            borderWidth: 2,
+
+                            tension: 0.4,
+
+                            borderColor:
+                                "#dc2626",
+
+                            backgroundColor:
+                                "rgba(220, 38, 38, 0.1)"
+
+                        }
+
+                    ]
+
+                },
+
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio:
+                        true,
+
+                    plugins: {
+
+                        thresholdLines: {
+
+                            items: chartThresholds.ammonia
+
+                        },
+
+                        title: {
+
+                            display: true,
+
+                            text:
+                                "Ammonia Level"
+
+                        }
+
+                    },
+
+                    scales: {
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            suggestedMax: 15
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        );
+
+
+}
+
+/* =====================================================
+SOUND CHART
+===================================================== */
+
+function initializeSoundChart() {
+
+
+    const canvas =
+        document.getElementById(
+            "soundChart"
+        );
+
+
+    soundChart =
+        new Chart(
+
+            canvas,
+
+            {
+
+                type: "line",
+
+
+                data: {
+
+                    labels: [
+
+                        "8 AM",
+
+                        "9 AM",
+
+                        "10 AM",
+
+                        "11 AM",
+
+                        "12 PM",
+
+                        "1 PM",
+
+                        "2 PM"
+
+                    ],
+
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "Sound (dB)",
+
+                            data: [
+
+                                45,
+
+                                47,
+
+                                46,
+
+                                48,
+
+                                49,
+
+                                47,
+
+                                48
+
+                            ],
+
+                            borderWidth: 2,
+
+                            tension: 0.4,
+
+                            borderColor:
+                                "#2563eb",
+
+                            backgroundColor:
+                                "rgba(37, 99, 235, 0.1)"
+
+                        }
+
+                    ]
+
+                },
+
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio:
+                        true,
+
+                    plugins: {
+
+                        thresholdLines: {
+
+                            items: chartThresholds.sound
+
+                        },
+
+                        title: {
+
+                            display: true,
+
+                            text:
+                                "Sound Level"
+
+                        }
+
+                    },
+
+                    scales: {
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            suggestedMax: 60
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        );
+
+
+}
+
+/* =====================================================
+LIGHT CHART
+===================================================== */
+
+function initializeLightChart() {
+
+
+    const canvas =
+        document.getElementById(
+            "lightChart"
+        );
+
+
+    lightChart =
+        new Chart(
+
+            canvas,
+
+            {
+
+                type: "line",
+
+
+                data: {
+
+                    labels: [
+
+                        "8 AM",
+
+                        "9 AM",
+
+                        "10 AM",
+
+                        "11 AM",
+
+                        "12 PM",
+
+                        "1 PM",
+
+                        "2 PM"
+
+                    ],
+
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "Light (lux)",
+
+                            data: [
+
+                                15,
+
+                                18,
+
+                                20,
+
+                                19,
+
+                                17,
+
+                                16,
+
+                                18
+
+                            ],
+
+                            borderWidth: 2,
+
+                            tension: 0.4,
+
+                            borderColor:
+                                "#f59e0b",
+
+                            backgroundColor:
+                                "rgba(245, 158, 11, 0.1)"
+
+                        }
+
+                    ]
+
+                },
+
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio:
+                        true,
+
+                    plugins: {
+
+                        thresholdLines: {
+
+                            items: chartThresholds.light
+
+                        },
+
+                        title: {
+
+                            display: true,
+
+                            text:
+                                "Light Level"
+
+                        }
+
+                    },
+
+                    scales: {
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            suggestedMax: 30
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        );
 
 
 }
@@ -1470,6 +2149,141 @@ simulateCriticalButton.addEventListener(
     simulateCriticalEvent
 );
 
+document.getElementById('tempWarningThreshold').addEventListener(
+    "input",
+    (e) => {
+        const item =
+            chartThresholds.sensor.find(
+                i => i.label === 'Temp Warning'
+            );
+        if (item) {
+            item.value =
+                parseFloat(e.target.value) || 0;
+        }
+        updateChartThresholds();
+    }
+);
+
+document.getElementById('tempCriticalThreshold').addEventListener(
+    "input",
+    (e) => {
+        const item =
+            chartThresholds.sensor.find(
+                i => i.label === 'Temp Critical'
+            );
+        if (item) {
+            item.value =
+                parseFloat(e.target.value) || 0;
+        }
+        updateChartThresholds();
+    }
+);
+
+document.getElementById('humidityCriticalThreshold').addEventListener(
+    "input",
+    (e) => {
+        const item =
+            chartThresholds.sensor.find(
+                i => i.label === 'Humidity Critical'
+            );
+        if (item) {
+            item.value =
+                parseFloat(e.target.value) || 0;
+        }
+        updateChartThresholds();
+    }
+);
+
+document.getElementById('ammoniaWarningThreshold').addEventListener(
+    "input",
+    (e) => {
+        const item =
+            chartThresholds.ammonia.find(
+                i => i.label === 'Warning'
+            );
+        if (item) {
+            item.value =
+                parseFloat(e.target.value) || 0;
+        }
+        updateChartThresholds();
+    }
+);
+
+document.getElementById('ammoniaCriticalThreshold').addEventListener(
+    "input",
+    (e) => {
+        const item =
+            chartThresholds.ammonia.find(
+                i => i.label === 'Critical'
+            );
+        if (item) {
+            item.value =
+                parseFloat(e.target.value) || 0;
+        }
+        updateChartThresholds();
+    }
+);
+
+document.getElementById('soundWarningThreshold').addEventListener(
+    "input",
+    (e) => {
+        const item =
+            chartThresholds.sound.find(
+                i => i.label === 'Warning'
+            );
+        if (item) {
+            item.value =
+                parseFloat(e.target.value) || 0;
+        }
+        updateChartThresholds();
+    }
+);
+
+document.getElementById('soundCriticalThreshold').addEventListener(
+    "input",
+    (e) => {
+        const item =
+            chartThresholds.sound.find(
+                i => i.label === 'Critical'
+            );
+        if (item) {
+            item.value =
+                parseFloat(e.target.value) || 0;
+        }
+        updateChartThresholds();
+    }
+);
+
+document.getElementById('lightMinThreshold').addEventListener(
+    "input",
+    (e) => {
+        const item =
+            chartThresholds.light.find(
+                i => i.label === 'Min Warning'
+            );
+        if (item) {
+            item.value =
+                parseFloat(e.target.value) || 0;
+        }
+        updateChartThresholds();
+    }
+);
+
+document.getElementById('lightMaxThreshold').addEventListener(
+    "input",
+    (e) => {
+        const item =
+            chartThresholds.light.find(
+                i => i.label === 'Max Warning'
+            );
+        if (item) {
+            item.value =
+                parseFloat(e.target.value) || 0;
+        }
+        updateChartThresholds();
+    }
+);
+
 /* =====================================================
 ENTER KEY LOGIN
 ===================================================== */
@@ -1500,14 +2314,20 @@ document.addEventListener(
 "DOMContentLoaded",
 function() {
 
-
     initializeSensorChart();
+
+    initializeAmmoniaChart();
+
+    initializeSoundChart();
+
+    initializeLightChart();
 
     initializeHistoryChart();
 
     updateSensorDisplay();
 
     updateLastUpdate();
+
 
 }
 
@@ -1536,6 +2356,8 @@ function() {
     ) {
 
         simulateSensorData();
+
+        updateLiveMonitoringCharts();
 
     }
 

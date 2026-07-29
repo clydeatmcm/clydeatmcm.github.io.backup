@@ -131,7 +131,7 @@ ANIMATIONS
 
 @keyframes fadeIn {
 
-```
+
 from {
     opacity: 0;
     transform: translateY(10px);
@@ -141,13 +141,13 @@ to {
     opacity: 1;
     transform: translateY(0);
 }
-```
+
 
 }
 
 @keyframes pulse {
 
-```
+
 0% {
     opacity: 1;
 }
@@ -159,7 +159,7 @@ to {
 100% {
     opacity: 1;
 }
-```
+
 
 }
 
@@ -169,7 +169,7 @@ MOBILE RESPONSIVE
 
 @media (max-width: 768px) {
 
-```
+
 .login-card {
     padding: 24px;
 }
@@ -182,7 +182,7 @@ MOBILE RESPONSIVE
 .nav-btn {
     font-size: 13px;
 }
-```
+
 
 }
 

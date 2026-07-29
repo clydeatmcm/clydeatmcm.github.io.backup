@@ -302,31 +302,27 @@ const sound =
 document.getElementById(
     "temperatureValue"
 ).textContent =
-    `${temperature}°C`;
-
+    temperature + "°C";
 
 document.getElementById(
     "humidityValue"
 ).textContent =
-    `${humidity}%`;
-
+    humidity + "%";
 
 document.getElementById(
     "lightValue"
 ).textContent =
-    `${light} lux`;
-
+    light + " lux";
 
 document.getElementById(
     "ammoniaValue"
 ).textContent =
-    `${ammonia} ppm`;
-
+    ammonia + " ppm";
 
 document.getElementById(
     "soundValue"
 ).textContent =
-    `${sound} dB`;
+    sound + " dB";
 
 
 /* LIVE MONITORING */
@@ -334,32 +330,27 @@ document.getElementById(
 document.getElementById(
     "monitorTemperature"
 ).textContent =
-    `${temperature}°C`;
-
+    temperature + "°C";
 
 document.getElementById(
     "monitorHumidity"
 ).textContent =
-    `${humidity}%`;
-
+    humidity + "%";
 
 document.getElementById(
     "monitorLight"
 ).textContent =
-    `${light} lux`;
-
+    light + " lux";
 
 document.getElementById(
     "monitorAmmonia"
 ).textContent =
-    `${ammonia} ppm`;
-
+    ammonia + " ppm";
 
 document.getElementById(
     "monitorSound"
 ).textContent =
-    `${sound} dB`;
-```
+    sound + " dB";
 
 }
 
